@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — Karnataka Heritage Archive{% endblock %}
+
+{% block content %}
+<section class="section-block">
+    <div class="container narrow-container">
+        <div class="empty-state">
+            <p class="eyebrow">404</p>
+            <h1 class="page-title">Entry Not Found</h1>
+            <p class="page-lead">The heritage site or journal essay you requested could not be found in the archive.</p>
+            <div class="hero-actions" style="justify-content: center; margin-top: 1.5rem;">
+                <a href="{{ url_for('home') }}" class="btn btn-primary">Return Home</a>
+                <a href="{{ url_for('places_page') }}" class="btn btn-secondary">Browse Places</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

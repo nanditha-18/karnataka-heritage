@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ place.name }} — Karnataka Heritage Archive{% endblock %}
+
+{% block content %}
+<article class="detail-page">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ url_for('places_page') }}">Places</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ place.name }}</span>
+        </nav>
+
+        <header class="detail-header">
+            <div class="detail-meta-row">
+                <span class="meta-tag">{{ place.category }}</span>
+                <span class="meta-sep">&middot;</span>
+                <span>{{ place.region }}</span>
+                <span class="meta-sep">&middot;</span>
+                <span>{{ place.district }} District</span>
+            </div>
+            <h1 class="detail-title">{{ place.name }}</h1>
+            <p class="detail-lead">{{ place.short_summary }}</p>
+        </header>
+
+        <div class="detail-layout">
+            <div class="detail-main">
+                <div id="place-media-container">
+                    {% if place.image_url %}
+                    <figure class="detail-figure">
+                        <img src="{{ place.image_url }}" alt="{{ place.name }}">
+                    </figure>
+                    {% else %}
+                    <div class="detail-plate">
+                        <p class="plate-eyebrow">Archival Site Record</p>
+                        <p class="plate-heading">{{ place.name }}</p>
+                        <p class="plate-sub">{{ place.district }} District &middot; {{ place.era }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="prose-body">
+                    {% for para in place.description | paragraphs %}
+                    <p>{{ para }}</p>
+                    {% endfor %}
+                </div>
+
+                {% if related_articles %}
+                <section class="related-section">
+                    <h2 class="related-heading">Related Journal Essays</h2>
+                    <div class="related-list">
+                        {% for art in related_articles %}
+                        <a href="{{ url_for('article_detail_page', article_id=art.id) }}" class="related-card">
+                            <span class="meta-tag">{{ art.topic }}</span>
+                            <h3>{{ art.title }}</h3>
+                            {% if art.subtitle %}
+                            <p>{{ art.subtitle }}</p>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+
+            <aside class="detail-sidebar" aria-label="Site facts">
+                <div class="facts-box">
+                    <h2 class="facts-title">Site Dossier</h2>
+                    <dl class="facts-list">
+                        <div class="fact-item">
+                            <dt>District</dt>
+                            <dd>{{ place.district }}</dd>
+                        </div>
+                        <div class="fact-item">
+                            <dt>Region</dt>
+                            <dd>{{ place.region }}</dd>
+                        </div>
+                        <div class="fact-item">
+                            <dt>Era / Dynasty</dt>
+                            <dd>{{ place.era }}</dd>
+                        </div>
+                        {% if place.highlights %}
+                        <div class="fact-item">
+                            <dt>Key Highlights</dt>
+                            <dd>{{ place.highlights }}</dd>
+                        </div>
+                        {% endif %}
+                        {% if place.best_time %}
+                        <div class="fact-item">
+                            <dt>Best Time to Visit</dt>
+                            <dd>{{ place.best_time }}</dd>
+                        </div>
+                        {% endif %}
+                        <div class="fact-item">
+                            <dt>Documented By</dt>
+                            <dd>{{ place.submitted_by }}</dd>
+                        </div>
+                    </dl>
+                    <a href="{{ url_for('places_page') }}" class="btn btn-secondary btn-full">&larr; Back to Directory</a>
+                </div>
+
+                <div class="upload-box">
+                    <h2 id="place-photo-heading" class="facts-title">
+                        {% if place.image_url %}Update Place Photo{% else %}Add Place Photo{% endif %}
+                    </h2>
+                    <p class="upload-note">Upload a photograph for this site (JPG, PNG, or WEBP, up to 5 MB).</p>
+                    <form
+                        id="place-photo-form"
+                        class="upload-form"
+                        data-endpoint="{{ url_for('api_update_place_image', place_id=place.id) }}"
+                        data-alt="{{ place.name }}"
+                        enctype="multipart/form-data"
+                        novalidate
+                    >
+                        <div id="place-photo-status" class="form-status is-hidden" role="alert"></div>
+                        <div class="form-field">
+                            <label for="update-place-image">Select Image</label>
+                            <input type="file" id="update-place-image" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+                        </div>
+                        <button type="submit" id="place-photo-btn" class="btn btn-primary btn-full">Upload Photo</button>
+                    </form>
+                </div>
+            </aside>
+        </div>
+    </div>
+</article>
+{% endblock %}

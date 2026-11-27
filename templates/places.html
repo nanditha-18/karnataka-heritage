@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Heritage Places — Karnataka Heritage Archive{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container">
+        <p class="eyebrow">Directory</p>
+        <div class="intro-row">
+            <div>
+                <h1 class="page-title">Heritage Places of Karnataka</h1>
+                <p class="page-lead">Search by monument name, district, or dynasty, and filter across architectural traditions and regions.</p>
+            </div>
+            <a href="{{ url_for('add_place_page') }}" class="btn btn-primary">+ Add Heritage Place</a>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <form id="places-filter-form" class="filter-bar" method="get" action="{{ url_for('places_page') }}">
+            <div class="filter-group filter-search">
+                <label for="place-search" class="filter-label">Search</label>
+                <input
+                    type="search"
+                    id="place-search"
+                    name="q"
+                    value="{{ active_query }}"
+                    placeholder="e.g. Hampi, Badami, Hoysala, Hassan..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="place-category" class="filter-label">Category</label>
+                <select id="place-category" name="category">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if active_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="place-region" class="filter-label">Region</label>
+                <select id="place-region" name="region">
+                    <option value="">All Regions</option>
+                    {% for reg in regions %}
+                    <option value="{{ reg }}" {% if active_region == reg %}selected{% endif %}>{{ reg }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="places-reset-btn" class="btn btn-secondary">Reset</button>
+            </div>
+        </form>
+
+        <div class="results-bar">
+            <p id="places-count" class="results-count">
+                Showing {{ places|length }} heritage {% if places|length == 1 %}place{% else %}places{% endif %}
+            </p>
+        </div>
+
+        <div id="places-grid" class="card-grid">
+            {% for place in places %}
+            <article class="heritage-card">
+                <a href="{{ url_for('place_detail_page', place_id=place.id) }}" class="card-link-wrap">
+                    {% if place.image_url %}
+                    <div class="card-media">
+                        <img src="{{ place.image_url }}" alt="{{ place.name }}" loading="lazy">
+                    </div>
+                    {% else %}
+                    <div class="card-plate">
+                        <span class="plate-region">{{ place.region }}</span>
+                        <span class="plate-district">{{ place.district }} District</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span class="meta-tag">{{ place.category }}</span>
+                            <span class="meta-sep">&middot;</span>
+                            <span class="meta-district">{{ place.district }}</span>
+                        </div>
+                        <h2 class="card-title">{{ place.name }}</h2>
+                        <p class="card-era">{{ place.era }}</p>
+                        <p class="card-summary">{{ place.short_summary }}</p>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div id="places-empty" class="empty-state {% if places %}is-hidden{% endif %}">
+            <p>No heritage places match your current search or filters.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

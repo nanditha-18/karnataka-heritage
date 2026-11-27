@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Write Article — Karnataka Heritage Journal{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container narrow-container">
+        <p class="eyebrow">Journal Submission</p>
+        <h1 class="page-title">Write a Heritage Article</h1>
+        <p class="page-lead">
+            Share essays on Karnataka's temples, regional history, conservation notes, or field observations. Published articles are stored directly in SQLite.
+        </p>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container narrow-container">
+        <form id="write-article-form" class="editorial-form" enctype="multipart/form-data" novalidate>
+            <div id="article-form-status" class="form-status is-hidden" role="alert"></div>
+
+            <div class="form-field">
+                <label for="article-title">Article Title <span class="required">*</span></label>
+                <input type="text" id="article-title" name="title" required maxlength="160" placeholder="e.g. Stepwells and Water Architecture of North Karnataka">
+            </div>
+
+            <div class="form-field">
+                <label for="article-subtitle">Subtitle or Deck</label>
+                <input type="text" id="article-subtitle" name="subtitle" maxlength="240" placeholder="A brief one-line editorial summary for readers.">
+            </div>
+
+            <div class="form-grid-2">
+                <div class="form-field">
+                    <label for="article-author">Author Name <span class="required">*</span></label>
+                    <input type="text" id="article-author" name="author" required maxlength="80" placeholder="Your name">
+                </div>
+
+                <div class="form-field">
+                    <label for="article-topic">Topic <span class="required">*</span></label>
+                    <select id="article-topic" name="topic" required>
+                        <option value="">Select a topic</option>
+                        {% for t in topics %}
+                        <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="article-related-place">Related Heritage Place (Optional)</label>
+                <input type="text" id="article-related-place" name="related_place" maxlength="120" placeholder="e.g. Hampi, Badami, or Belur">
+            </div>
+
+            <div class="form-field">
+                <label for="article-content">Article Body <span class="required">*</span></label>
+                <textarea id="article-content" name="content" rows="10" required maxlength="15000" placeholder="Write your essay here (minimum 50 characters). Separate paragraphs with line breaks."></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="article-image">Cover Image (Optional)</label>
+                <input type="file" id="article-image" name="image" accept=".jpg,.jpeg,.png,.webp">
+                <p class="field-hint">Allowed formats: JPG, PNG, or WEBP. Maximum file size: 5 MB.</p>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="article-submit-btn" class="btn btn-primary">Publish Article</button>
+                <a href="{{ url_for('articles_page') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

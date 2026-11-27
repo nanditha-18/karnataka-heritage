@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} — Karnataka Heritage Journal{% endblock %}
+
+{% block content %}
+<article class="detail-page">
+    <div class="container narrow-container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ url_for('articles_page') }}">Journal</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ article.topic }}</span>
+        </nav>
+
+        <header class="article-header">
+            <div class="detail-meta-row">
+                <span class="meta-tag">{{ article.topic }}</span>
+                <span class="meta-sep">&middot;</span>
+                <span>By {{ article.author }}</span>
+                {% if article.related_place %}
+                <span class="meta-sep">&middot;</span>
+                <span>{{ article.related_place }}</span>
+                {% endif %}
+            </div>
+            <h1 class="article-title">{{ article.title }}</h1>
+            {% if article.subtitle %}
+            <p class="article-subtitle">{{ article.subtitle }}</p>
+            {% endif %}
+        </header>
+
+        <div id="article-media-container">
+            {% if article.image_url %}
+            <figure class="detail-figure">
+                <img src="{{ article.image_url }}" alt="{{ article.title }}">
+            </figure>
+            {% endif %}
+        </div>
+
+        <div class="prose-body article-prose">
+            {% for para in article.content | paragraphs %}
+            <p>{{ para }}</p>
+            {% endfor %}
+        </div>
+
+        <section class="upload-box article-upload-box">
+            <h2 id="article-photo-heading" class="facts-title">
+                {% if article.image_url %}Update Cover Image{% else %}Add Cover Image{% endif %}
+            </h2>
+            <p class="upload-note">Attach or replace the cover image for this essay (JPG, PNG, or WEBP, up to 5 MB).</p>
+            <form
+                id="article-photo-form"
+                class="upload-form upload-form-inline"
+                data-endpoint="{{ url_for('api_update_article_image', article_id=article.id) }}"
+                data-alt="{{ article.title }}"
+                enctype="multipart/form-data"
+                novalidate
+            >
+                <div id="article-photo-status" class="form-status is-hidden" role="alert"></div>
+                <div class="upload-inline-row">
+                    <input type="file" id="update-article-image" name="image" accept=".jpg,.jpeg,.png,.webp" required>
+                    <button type="submit" id="article-photo-btn" class="btn btn-primary">Upload Image</button>
+                </div>
+            </form>
+        </section>
+
+        <footer class="article-footer">
+            <a href="{{ url_for('articles_page') }}" class="btn btn-secondary">&larr; Back to Journal</a>
+            <a href="{{ url_for('write_article_page') }}" class="text-link">Write a response or new essay &rarr;</a>
+        </footer>
+    </div>
+</article>
+{% endblock %}

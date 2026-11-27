@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Karnataka Heritage Archive — Monuments, Temples &amp; Stories{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow">Curated Field Guide &amp; Journal</p>
+            <h1 class="hero-title">Stone, river valleys, and living memory across Karnataka.</h1>
+            <p class="hero-lead">
+                Explore rock-cut Chalukya caves, soapstone Hoysala shrines, granite hill forts, and royal palaces—alongside essays written by contributors and historians.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('places_page') }}" class="btn btn-primary">Explore Heritage Places</a>
+                <a href="{{ url_for('articles_page') }}" class="btn btn-secondary">Read the Journal</a>
+            </div>
+        </div>
+
+        <aside class="hero-ledger" aria-label="Archive summary">
+            <div class="ledger-header">Archive Index</div>
+            <div class="ledger-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ place_count }}</span>
+                    <span class="stat-label">Documented Places</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ article_count }}</span>
+                    <span class="stat-label">Editorial Essays</span>
+                </div>
+            </div>
+            <div class="ledger-divider"></div>
+            <p class="ledger-heading">Browse by Region</p>
+            <ul class="region-list">
+                {% for reg in regions %}
+                <li>
+                    <a href="{{ url_for('places_page', region=reg) }}" class="region-link">
+                        <span>{{ reg }}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">01 / Selected Sites</p>
+                <h2 class="section-title">Featured Heritage Places</h2>
+            </div>
+            <a href="{{ url_for('places_page') }}" class="text-link">View all places &rarr;</a>
+        </div>
+
+        {% if featured_places %}
+        <div class="card-grid">
+            {% for place in featured_places %}
+            <article class="heritage-card">
+                <a href="{{ url_for('place_detail_page', place_id=place.id) }}" class="card-link-wrap">
+                    {% if place.image_url %}
+                    <div class="card-media">
+                        <img src="{{ place.image_url }}" alt="{{ place.name }}" loading="lazy">
+                    </div>
+                    {% else %}
+                    <div class="card-plate">
+                        <span class="plate-region">{{ place.region }}</span>
+                        <span class="plate-district">{{ place.district }} District</span>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span class="meta-tag">{{ place.category }}</span>
+                            <span class="meta-sep">&middot;</span>
+                            <span class="meta-district">{{ place.district }}</span>
+                        </div>
+                        <h3 class="card-title">{{ place.name }}</h3>
+                        <p class="card-era">{{ place.era }}</p>
+                        <p class="card-summary">{{ place.short_summary }}</p>
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No heritage places are in the archive yet. Run <code>seed.py</code> or add a new place.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section-block section-tinted">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <p class="eyebrow">02 / Editorial</p>
+                <h2 class="section-title">From the Heritage Journal</h2>
+            </div>
+            <a href="{{ url_for('articles_page') }}" class="text-link">All articles &rarr;</a>
+        </div>
+
+        {% if latest_articles %}
+        <div class="article-list">
+            {% for article in latest_articles %}
+            <article class="article-row">
+                <div class="article-row-meta">
+                    <span class="meta-tag">{{ article.topic }}</span>
+                    <span class="article-author">By {{ article.author }}</span>
+                </div>
+                <div class="article-row-main">
+                    <h3 class="article-row-title">
+                        <a href="{{ url_for('article_detail_page', article_id=article.id) }}">{{ article.title }}</a>
+                    </h3>
+                    {% if article.subtitle %}
+                    <p class="article-row-subtitle">{{ article.subtitle }}</p>
+                    {% endif %}
+                </div>
+                <div class="article-row-action">
+                    <a href="{{ url_for('article_detail_page', article_id=article.id) }}" class="text-link">Read essay &rarr;</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No journal articles have been published yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

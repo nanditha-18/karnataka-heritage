@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Heritage Journal — Karnataka Heritage Archive{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div class="container">
+        <p class="eyebrow">Editorial Journal</p>
+        <div class="intro-row">
+            <div>
+                <h1 class="page-title">Essays &amp; Field Notes</h1>
+                <p class="page-lead">Long-form writing on Karnataka's stonecraft, regional dynasties, conservation, and living cultural traditions.</p>
+            </div>
+            <a href="{{ url_for('write_article_page') }}" class="btn btn-primary">+ Write Article</a>
+        </div>
+    </div>
+</section>
+
+<section class="section-block">
+    <div class="container">
+        <form id="articles-filter-form" class="filter-bar filter-bar-articles" method="get" action="{{ url_for('articles_page') }}">
+            <div class="filter-group filter-search">
+                <label for="article-search" class="filter-label">Search Journal</label>
+                <input
+                    type="search"
+                    id="article-search"
+                    name="q"
+                    value="{{ active_query }}"
+                    placeholder="Search title, author, place, or keyword..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="filter-group">
+                <label for="article-topic" class="filter-label">Topic</label>
+                <select id="article-topic" name="topic">
+                    <option value="">All Topics</option>
+                    {% for t in topics %}
+                    <option value="{{ t }}" {% if active_topic == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="button" id="articles-reset-btn" class="btn btn-secondary">Reset</button>
+            </div>
+        </form>
+
+        <div class="results-bar">
+            <p id="articles-count" class="results-count">
+                Showing {{ articles|length }} {% if articles|length == 1 %}article{% else %}articles{% endif %}
+            </p>
+        </div>
+
+        <div id="articles-grid" class="journal-grid">
+            {% for article in articles %}
+            <article class="journal-card">
+                <a href="{{ url_for('article_detail_page', article_id=article.id) }}" class="card-link-wrap">
+                    {% if article.image_url %}
+                    <div class="card-media">
+                        <img src="{{ article.image_url }}" alt="{{ article.title }}" loading="lazy">
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <span class="meta-tag">{{ article.topic }}</span>
+                            <span class="meta-sep">&middot;</span>
+                            <span>{{ article.author }}</span>
+                        </div>
+                        <h2 class="card-title">{{ article.title }}</h2>
+                        {% if article.subtitle %}
+                        <p class="card-summary">{{ article.subtitle }}</p>
+                        {% endif %}
+                        {% if article.related_place %}
+                        <p class="card-related">Site focus: {{ article.related_place }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div id="articles-empty" class="empty-state {% if articles %}is-hidden{% endif %}">
+            <p>No journal articles match your current search or topic.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
